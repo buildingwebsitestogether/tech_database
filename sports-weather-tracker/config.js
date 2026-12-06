@@ -7,9 +7,13 @@
 // (Supabase > Project Settings > API Keys).
 
 window.COURT_CONFIG = {
-  SUPABASE_URL: "https://djquzzjyzbbqjokabjpl.supabase.co",
-  SUPABASE_KEY: "sb_publishable_KbTg3Cm2UZrO7Moq6nkRvg_0Y5zC7ZC",
+  SUPABASE_URL: "https://pjdgobwoopykgpfkgdhy.supabase.co",
+  SUPABASE_KEY: "",
   FUNCTION_NAME: "court-conditions",
+  // Paste the function's Endpoint URL here (Supabase > Edge Functions > your function > Endpoint URL).
+  // When this is filled in it is used instead of SUPABASE_URL + FUNCTION_NAME. It fixes a function
+  // whose URL name differs from "court-conditions", or one deployed in another Supabase project.
+  FUNCTION_URL: "https://pjdgobwoopykgpfkgdhy.supabase.co/functions/v1/court-conditions",
   HOME: { name: "Dhahran", country: "Saudi Arabia", lat: 26.2886, lon: 50.1139 },
   REFRESH_MINUTES: 15
 };
