@@ -833,6 +833,16 @@
                 icon: 'fa-chalkboard-user',
                 color: 'from-emerald-500 to-teal-500',
                 action: 'openIdentityApp'
+            },
+            {
+                id: 'proj-court-conditions',
+                title: 'Court Conditions',
+                category: 'Web App',
+                description: 'Live sports weather dashboard that scores outdoor playing conditions for basketball, football and tennis, and compares Dhahran with any city.',
+                tags: ['Live API', 'Open-Meteo', 'Supabase'],
+                icon: 'fa-cloud-sun-rain',
+                color: 'from-orange-500 to-emerald-500',
+                action: 'openCourtConditionsApp'
             }
         ];
 
@@ -841,6 +851,14 @@
     const identityProject = defaultProjects.find(p => p.id === 'proj-identity-playbook');
     if (identityProject) {
         projects.push(identityProject);
+        localStorage.setItem('sams_devhub_projects', JSON.stringify(projects));
+    }
+}
+        // Court Conditions: add it to portfolios that were saved before it existed
+        if (!projects.some(p => p.id === 'proj-court-conditions')) {
+    const courtProject = defaultProjects.find(p => p.id === 'proj-court-conditions');
+    if (courtProject) {
+        projects.push(courtProject);
         localStorage.setItem('sams_devhub_projects', JSON.stringify(projects));
     }
 }
@@ -1644,6 +1662,9 @@
         }
 function openIdentityApp() {
     window.location.href = 'identity/';
+}
+function openCourtConditionsApp() {
+    window.location.href = 'court-conditions/';
 }
         // Modal Controls for Game
         function openGameModal() {
