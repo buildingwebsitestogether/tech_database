@@ -56,7 +56,10 @@
   function recall(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
   /* ---------- talking to the Edge Function ---------- */
-  const FUNCTION_URL = `${CFG.SUPABASE_URL}/functions/v1/${CFG.FUNCTION_NAME}`;
+  // If config.js has FUNCTION_URL, use it exactly as pasted from Supabase; otherwise build it from the project URL and name.
+  const FUNCTION_URL = (CFG.FUNCTION_URL && /^https:\/\//.test(CFG.FUNCTION_URL.trim()))
+    ? CFG.FUNCTION_URL.trim().replace(/\/+$/, "")
+    : `${CFG.SUPABASE_URL}/functions/v1/${CFG.FUNCTION_NAME}`;
 
   /* The browser reports every blocked request as the same vague "network error".
      This works out which of the usual causes it really is, so the message is useful. */
@@ -74,7 +77,7 @@
       await fetch(FUNCTION_URL, { method: "GET", mode: "no-cors", cache: "no-store" });
       return "Supabase is reachable, but the court-conditions function did not answer with the right permissions. Check that the function is deployed with exactly that name and that Verify JWT is turned off.";
     } catch (e) {
-      return `Could not reach Supabase at ${CFG.SUPABASE_URL}. Check your internet connection and the SUPABASE_URL in config.js.`;
+      return `Could not reach ${FUNCTION_URL}. Check your internet connection and the address in config.js.`;
     }
   }
 
@@ -84,7 +87,9 @@
     try {
       const response = await fetch(FUNCTION_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY, Authorization: `Bearer ${CFG.SUPABASE_KEY}` },
+        headers: CFG.SUPABASE_KEY
+          ? { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY, Authorization: `Bearer ${CFG.SUPABASE_KEY}` }
+          : { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         signal: controller.signal
       });
