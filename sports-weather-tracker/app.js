@@ -56,11 +56,33 @@
   function recall(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
   /* ---------- talking to the Edge Function ---------- */
+  const FUNCTION_URL = `${CFG.SUPABASE_URL}/functions/v1/${CFG.FUNCTION_NAME}`;
+
+  /* The browser reports every blocked request as the same vague "network error".
+     This works out which of the usual causes it really is, so the message is useful. */
+  async function explainNetworkFailure() {
+    try {
+      const r = await fetch(FUNCTION_URL, { method: "GET", cache: "no-store" });
+      if (r.status === 405 || r.ok) {
+        return "The function is deployed, but this request was blocked. In Supabase open the court-conditions function, turn Verify JWT off, then redeploy it.";
+      }
+      if (r.status === 401 || r.status === 403) {
+        return "Supabase answered 401. In Supabase open the court-conditions function and turn Verify JWT off.";
+      }
+    } catch (e) { /* the browser could not read the reply; keep diagnosing */ }
+    try {
+      await fetch(FUNCTION_URL, { method: "GET", mode: "no-cors", cache: "no-store" });
+      return "Supabase is reachable, but the court-conditions function did not answer with the right permissions. Check that the function is deployed with exactly that name and that Verify JWT is turned off.";
+    } catch (e) {
+      return `Could not reach Supabase at ${CFG.SUPABASE_URL}. Check your internet connection and the SUPABASE_URL in config.js.`;
+    }
+  }
+
   async function callFunction(body) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(`${CFG.SUPABASE_URL}/functions/v1/${CFG.FUNCTION_NAME}`, {
+      const response = await fetch(FUNCTION_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY, Authorization: `Bearer ${CFG.SUPABASE_KEY}` },
         body: JSON.stringify(body),
@@ -76,7 +98,7 @@
       return data;
     } catch (error) {
       if (error.name === "AbortError") throw new Error("The weather service took too long to answer.");
-      if (error instanceof TypeError) throw new Error("Could not reach the weather service. Check your internet connection.");
+      if (error instanceof TypeError) throw new Error(await explainNetworkFailure());
       throw error;
     } finally {
       clearTimeout(timer);
