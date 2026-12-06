@@ -1,1 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Court Conditions: Live Playing Conditions for Basketball, Football and Tennis</title>
+  <meta name="description" content="A live sports weather dashboard that scores outdoor playing conditions for basketball, football and tennis using Open-Meteo data.">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ff8a2b' stroke='%23201208' stroke-width='4'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c13 10 13 32 0 42M52 11c-13 10-13 32 0 42' fill='none' stroke='%23201208' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the dashboard</a>
 
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#ff8a2b" stroke="#201208" stroke-width="4"/>
+        <path d="M3 32h58M32 3v58M12 11c13 10 13 32 0 42M52 11c-13 10-13 32 0 42" fill="none" stroke="#201208" stroke-width="3"/>
+      </svg>
+      <div>
+        <h1>Court Conditions</h1>
+        <p>Live playing-conditions analytics</p>
+      </div>
+    </div>
+
+    <div class="status-panel" aria-label="Data status">
+      <div class="status-text">
+        <p class="status-line"><span class="dot" id="liveDot" aria-hidden="true"></span><strong>Last updated:</strong> <span id="lastUpdated">waiting for data…</span></p>
+        <p class="status-sub" id="nextUpdate">Updates automatically every 15 minutes</p>
+      </div>
+      <button type="button" class="btn" id="refreshButton">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Refresh now</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="location-bar" aria-label="Location">
+      <div>
+        <p class="eyebrow">Current location</p>
+        <h2 id="homeName">Dhahran, Saudi Arabia</h2>
+      </div>
+      <div class="sport-picker" role="group" aria-label="Choose a sport">
+        <p class="eyebrow">Sport</p>
+        <div class="pills" id="sportPills"></div>
+      </div>
+    </section>
+
+    <div id="loadingBar" class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loadingText">Loading live weather…</span>
+    </div>
+
+    <div id="errorBox" class="error-box" role="alert" hidden>
+      <div>
+        <strong id="errorTitle">We couldn't load the weather.</strong>
+        <p id="errorText"></p>
+      </div>
+      <button type="button" class="btn" id="retryButton">Try again</button>
+    </div>
+
+    <section class="metrics" id="metrics" aria-label="Current weather measurements"></section>
+
+    <section class="panel score-panel" id="scorePanel" aria-labelledby="scoreTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Custom analytics</p>
+          <h2 id="scoreTitle">Playing Conditions Score</h2>
+        </div>
+        <span class="badge" id="scoreSportBadge">Basketball</span>
+      </div>
+      <div class="score-body" id="scoreBody"></div>
+      <details class="how">
+        <summary>How is this score calculated?</summary>
+        <div class="how-body">
+          <p>The score uses only the five live measurements below. Each one is graded from 0 to 100 for the sport you picked (100 means ideal), then the five grades are combined using the weights shown in the breakdown.</p>
+          <ul>
+            <li><strong>Temperature and feels-like:</strong> full marks inside a comfortable range for the sport, falling to zero in extreme cold or heat. Feels-like counts a little more because it includes humidity and wind.</li>
+            <li><strong>Humidity:</strong> graded against a comfortable range. Humid air costs more points when it is warm than when it is cool.</li>
+            <li><strong>Wind:</strong> tennis is the most sensitive, then basketball, then football.</li>
+            <li><strong>Precipitation:</strong> any rain costs points. Football tolerates the most, tennis the least.</li>
+            <li><strong>Weakest-link rule:</strong> one very bad measurement caps the total, so a great temperature cannot hide a downpour.</li>
+          </ul>
+          <p class="disclaimer">This is a custom score made for this project. It is not an official sports-safety, medical or heat-illness rating. Always use your own judgement and follow guidance from your coach, venue or local authorities.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel compare-panel" id="comparePanel" aria-labelledby="compareTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">City comparison</p>
+          <h2 id="compareTitle">Dhahran vs another city</h2>
+        </div>
+        <button type="button" class="btn ghost" id="clearCompare" hidden>Clear comparison</button>
+      </div>
+
+      <form id="searchForm" class="search" role="search" autocomplete="off">
+        <label for="cityInput" class="sr-only">Search for a city</label>
+        <input id="cityInput" type="search" placeholder="Search a city, e.g. Dubai" minlength="2" maxlength="80" required>
+        <button type="submit" class="btn primary" id="searchButton">Search</button>
+      </form>
+      <div class="quick" aria-label="Quick picks">
+        <span class="quick-label">Quick picks:</span>
+        <div id="quickPicks" class="chips"></div>
+      </div>
+      <p id="searchMessage" class="hint" role="status" aria-live="polite"></p>
+      <ul id="searchResults" class="results" hidden></ul>
+
+      <div id="compareBody"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), fetched through a Supabase Edge Function. Open-Meteo is free for non-commercial use and needs no API key.</p>
+    <p>The Playing Conditions Score is a custom project score, not an official safety rating. Measurements are shown exactly as the service reports them. Nothing on this page is estimated or made up.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="scoring.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
