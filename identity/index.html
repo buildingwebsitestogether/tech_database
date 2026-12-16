@@ -208,6 +208,7 @@
           <li>To create and secure your account and keep you signed in.</li>
           <li>To display your username, plays and files as you have chosen.</li>
           <li>To keep the community safe through reports, moderation and appeals.</li>
+          <li>If you choose to, to write an AI review of your own playbook (see section 6a).</li>
         </ul>
 
         <h3>6. Services that process information</h3>
@@ -215,6 +216,17 @@
           Identity Playbook uses Supabase for authentication, database and file storage, and GitHub when you
           choose GitHub sign-in. Fonts are loaded from Google Fonts. These services have their own privacy
           policies. This app does not request your contacts, camera, microphone or precise location.
+        </p>
+
+        <h3>6a. Playbook Intelligence (AI)</h3>
+        <p>
+          The <strong>Intelligence</strong> tab can write an AI review of your own playbook. This only happens when you
+          press <strong>Analyze My Playbook</strong>, never automatically. When you do, the titles, play types and
+          descriptions of your plays (up to 60 of them, plus simple counts such as how many routes you drew) are sent to an
+          AI provider (Anthropic) through a secure server function. Your username, email address, account ID, sign-in
+          details and files are not sent. Your last AI review is saved to your account so it can be shown again and
+          is deleted when you use Delete My Data. The statistics on that page are calculated from your own plays and are
+          not sent to any AI provider.
         </p>
 
         <h3>7. Data stored in your browser</h3>
@@ -285,6 +297,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="court-designer.js"></script>
+  <script src="playbook-intelligence.js"></script>
   <script src="app.js"></script>
 
   <!-- Privacy Policy gate -->
