@@ -20,7 +20,7 @@
   const REPORT_REASONS = [
     "Inappropriate content", "Harassment or hate", "Spam", "Impersonation", "Copyright", "Other"
   ];
-  const POLICY_VERSION = "v2";
+  const POLICY_VERSION = "v3";
   const POLICY_KEY = "identityPrivacyAccepted";
   window.IDENTITY_POLICY_VERSION = POLICY_VERSION;
 
@@ -333,6 +333,7 @@
           ["create", "✏️ Create"],
           ["plays", "📋 My Plays"],
           ["files", "📁 My Files"],
+          ["intelligence", "🧠 Intelligence"],
           ["account", "👤 Account"]
         ];
     if (!currentRestriction && currentRole !== "user") {
@@ -586,6 +587,7 @@
       else if (tab === "create") renderPlayEditor(content);
       else if (tab === "plays") await renderPlays(content);
       else if (tab === "files") await renderFiles(content);
+      else if (tab === "intelligence") await renderIntelligence(content);
       else if (tab === "account") await renderAccount(content);
       else if (tab === "staff" && currentRole !== "user") await renderStaff(content);
       else content.innerHTML = emptyHTML("🤷", "Page not found", "That page does not exist.");
@@ -600,6 +602,35 @@
 
     const heading = content.querySelector("h2");
     if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
+  }
+
+  /* ------------------------------------------------------------
+     PLAYBOOK INTELLIGENCE (screen lives in playbook-intelligence.js)
+  ------------------------------------------------------------ */
+
+  async function renderIntelligence(content) {
+    if (typeof window.renderPlaybookIntelligence !== "function") {
+      content.innerHTML = emptyHTML("🧠", "Playbook Intelligence is unavailable",
+        "The Playbook Intelligence file did not load. Refresh the page and try again.");
+      return;
+    }
+    let overrideUrl = "";
+    try { if (typeof INTELLIGENCE_FUNCTION_URL === "string") overrideUrl = INTELLIGENCE_FUNCTION_URL.trim(); } catch (_e) { /* optional */ }
+    await window.renderPlaybookIntelligence(content, {
+      client: supabaseClient,
+      user: currentUser,
+      supabaseUrl: SUPABASE_URL,
+      anonKey: SUPABASE_ANON_KEY,
+      functionUrl: overrideUrl,
+      escapeHTML, courtHTML, loadingHTML,
+      openTab,
+      openPlay: async id => {
+        const { data: row, error } = await supabaseClient.from("identity_plays").select("*")
+          .eq("id", id).eq("user_id", currentUser.id).maybeSingle();
+        if (error || !row) throw error || new Error("Play not found");
+        await openViewer({ ...row, username: currentProfile?.username, author_role: currentRole });
+      }
+    });
   }
 
   /* ------------------------------------------------------------
