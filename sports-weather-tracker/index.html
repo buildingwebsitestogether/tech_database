@@ -1,396 +1,128 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101722">
-  <meta name="description" content="Create, save and share your basketball plays with Identity Playbook.">
-  <title>Identity Playbook</title>
-
-  <!-- Basketball favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23192333'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ff9a52' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M16 50h68M50 16v68M26 26c17 15 31 33 48 48M74 26C57 41 43 59 26 74' fill='none' stroke='%23101722' stroke-width='3.5'/%3E%3C/svg%3E">
-
-  <!-- Apply the saved theme before first paint (no flash) -->
-  <script>
-    try {
-      document.documentElement.dataset.theme =
-        localStorage.getItem("identityTheme") === "light" ? "light" : "dark";
-    } catch (e) { document.documentElement.dataset.theme = "dark"; }
-  </script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Court Conditions: Live Playing Conditions for Basketball, Football and Tennis</title>
+  <meta name="description" content="A live sports weather dashboard that scores outdoor playing conditions for basketball, football and tennis using Open-Meteo data.">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ff8a2b' stroke='%23201208' stroke-width='4'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c13 10 13 32 0 42M52 11c-13 10-13 32 0 42' fill='none' stroke='%23201208' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-
-<body class="ip-boot">
-
-  <a class="skip-link" href="#mainContent">Skip to main content</a>
+<body>
+  <a class="skip-link" href="#main">Skip to the dashboard</a>
 
   <header class="topbar">
-    <a class="brand-link" href="./" aria-label="Identity Playbook home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
-          <circle cx="50" cy="50" r="38"/><path d="M12 50h76M50 12v76M24 24c18 16 34 36 52 52M76 24C58 40 42 60 24 76"/>
-        </svg>
-      </span>
-      <span class="brand-text">
-        <span class="brand">IDENTITY<span>.</span> PLAYBOOK</span>
-        <span class="brand-sub">BASKETBALL PLAY COMMUNITY</span>
-      </span>
-    </a>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#ff8a2b" stroke="#201208" stroke-width="4"/>
+        <path d="M3 32h58M32 3v58M12 11c13 10 13 32 0 42M52 11c-13 10-13 32 0 42" fill="none" stroke="#201208" stroke-width="3"/>
+      </svg>
+      <div>
+        <h1>Court Conditions</h1>
+        <p>Live playing-conditions analytics</p>
+      </div>
+    </div>
 
-    <nav id="appNav" class="app-nav" aria-label="Main navigation"></nav>
-
-    <div class="top-actions">
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light mode">☀️</button>
-      <span id="userChip"></span>
-      <button id="headerAuthButton" class="btn sm" type="button">Sign in</button>
+    <div class="status-panel" aria-label="Data status">
+      <div class="status-text">
+        <p class="status-line"><span class="dot" id="liveDot" aria-hidden="true"></span><strong>Last updated:</strong> <span id="lastUpdated">waiting for data…</span></p>
+        <p class="status-sub" id="nextUpdate">Updates automatically every 15 minutes</p>
+      </div>
+      <button type="button" class="btn" id="refreshButton">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Refresh now</span>
+      </button>
     </div>
   </header>
 
-  <div id="mainContent" tabindex="-1">
+  <main id="main" class="page">
+    <section class="location-bar" aria-label="Location">
+      <div>
+        <p class="eyebrow">Current location</p>
+        <h2 id="homeName">Dhahran, Saudi Arabia</h2>
+      </div>
+      <div class="sport-picker" role="group" aria-label="Choose a sport">
+        <p class="eyebrow">Sport</p>
+        <div class="pills" id="sportPills"></div>
+      </div>
+    </section>
 
-    <!-- ===================== Signed-out landing ===================== -->
-    <main id="landing" class="landing">
-      <section aria-labelledby="mainHeading">
-        <div class="eyebrow">Built for basketball players &amp; coaches</div>
-
-        <h1 id="mainHeading">
-          Build your game.<br>
-          Own your <span>identity.</span>
-        </h1>
-
-        <p class="intro">
-          Create your personal basketball playbook. Draw plays on a court,
-          save your offensive and defensive ideas, and share the ones you
-          are proud of with the community.
-        </p>
-
-        <div class="features">
-          <div class="feature">
-            <strong>🏀 Your Playbook</strong>
-            <small>Draw plays, add notes and attachments, and keep everything organized.</small>
-          </div>
-          <div class="feature">
-            <strong>🌐 The Homeboard</strong>
-            <small>Browse public plays from other players, search by title, creator or #tag.</small>
-          </div>
-          <div class="feature">
-            <strong>🔒 Your Data</strong>
-            <small>Download everything you have saved, or delete it all in one click.</small>
-          </div>
-        </div>
-      </section>
-
-      <section class="auth-card" aria-labelledby="formTitle">
-        <h2 id="formTitle">Welcome back</h2>
-        <p id="formSubtitle" class="muted">Sign in to get back to your playbook.</p>
-
-        <form id="authForm" novalidate>
-          <div class="field">
-            <label for="email">Email address</label>
-            <input id="email" name="email" type="email" autocomplete="email"
-                   placeholder="you@example.com" required>
-          </div>
-
-          <div class="field">
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" minlength="8"
-                   autocomplete="current-password" placeholder="At least 8 characters"
-                   aria-describedby="passwordRules" required>
-            <div id="passwordRules" class="hint" hidden>
-              Use 8+ characters with uppercase, lowercase, and a number.
-            </div>
-          </div>
-
-          <button id="submitButton" class="btn block" type="submit">Sign in</button>
-        </form>
-
-        <button id="githubButton" class="btn ghost block" type="button">Continue with GitHub</button>
-
-        <p class="hint" style="margin-top:12px">
-          GitHub opens a secure sign-in page. First-time users choose a username
-          before entering the playbook.
-        </p>
-
-        <div class="switch">
-          <span id="switchText">New to Identity?</span>
-          <button id="switchButton" class="link-btn" type="button">Create account</button>
-        </div>
-
-        <p id="message" role="status" aria-live="polite"></p>
-      </section>
-    </main>
-
-    <!-- ===================== Signed-in app ===================== -->
-    <div id="identityAppRoot">
-      <div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading your playbook…</div>
+    <div id="loadingBar" class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loadingText">Loading live weather…</span>
     </div>
 
-    <noscript>
-      <div class="card" style="max-width:560px;margin:40px auto">
-        <h2>JavaScript is required</h2>
-        <p class="muted">Identity Playbook needs JavaScript to run. Please enable it and reload the page.</p>
+    <div id="errorBox" class="error-box" role="alert" hidden>
+      <div>
+        <strong id="errorTitle">We couldn't load the weather.</strong>
+        <p id="errorText"></p>
       </div>
-    </noscript>
-  </div>
+      <button type="button" class="btn" id="retryButton">Try again</button>
+    </div>
 
-  <footer class="site-footer">
-    IDENTITY. PLAYBOOK · Made for the love of the game
-    <br>
-    <button id="openPrivacyButton" class="privacy-link" type="button">Privacy Policy</button>
+    <section class="metrics" id="metrics" aria-label="Current weather measurements"></section>
+
+    <section class="panel score-panel" id="scorePanel" aria-labelledby="scoreTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Custom analytics</p>
+          <h2 id="scoreTitle">Playing Conditions Score</h2>
+        </div>
+        <span class="badge" id="scoreSportBadge">Basketball</span>
+      </div>
+      <div class="score-body" id="scoreBody"></div>
+      <details class="how">
+        <summary>How is this score calculated?</summary>
+        <div class="how-body">
+          <p>The score uses only the five live measurements below. Each one is graded from 0 to 100 for the sport you picked (100 means ideal), then the five grades are combined using the weights shown in the breakdown.</p>
+          <ul>
+            <li><strong>Temperature and feels-like:</strong> full marks inside a comfortable range for the sport, falling to zero in extreme cold or heat. Feels-like counts a little more because it includes humidity and wind.</li>
+            <li><strong>Humidity:</strong> graded against a comfortable range. Humid air costs more points when it is warm than when it is cool.</li>
+            <li><strong>Wind:</strong> tennis is the most sensitive, then basketball, then football.</li>
+            <li><strong>Precipitation:</strong> any rain costs points. Football tolerates the most, tennis the least.</li>
+            <li><strong>Weakest-link rule:</strong> one very bad measurement caps the total, so a great temperature cannot hide a downpour.</li>
+          </ul>
+          <p class="disclaimer">This is a custom score made for this project. It is not an official sports-safety, medical or heat-illness rating. Always use your own judgement and follow guidance from your coach, venue or local authorities.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel compare-panel" id="comparePanel" aria-labelledby="compareTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">City comparison</p>
+          <h2 id="compareTitle">Dhahran vs another city</h2>
+        </div>
+        <button type="button" class="btn ghost" id="clearCompare" hidden>Clear comparison</button>
+      </div>
+
+      <form id="searchForm" class="search" role="search" autocomplete="off">
+        <label for="cityInput" class="sr-only">Search for a city</label>
+        <input id="cityInput" type="search" placeholder="Search a city, e.g. Dubai" minlength="2" maxlength="80" required>
+        <button type="submit" class="btn primary" id="searchButton">Search</button>
+      </form>
+      <div class="quick" aria-label="Quick picks">
+        <span class="quick-label">Quick picks:</span>
+        <div id="quickPicks" class="chips"></div>
+      </div>
+      <p id="searchMessage" class="hint" role="status" aria-live="polite"></p>
+      <ul id="searchResults" class="results" hidden></ul>
+
+      <div id="compareBody"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), fetched through a Supabase Edge Function. Open-Meteo is free for non-commercial use and needs no API key.</p>
+    <p>The Playing Conditions Score is a custom project score, not an official safety rating. Measurements are shown exactly as the service reports them. Nothing on this page is estimated or made up.</p>
   </footer>
 
-  <!-- Bottom "now viewing" bar (filled by app.js) -->
-  <div id="ipDock" class="dock" role="region" aria-label="Selected play" hidden></div>
-
-  <!-- Toast notifications -->
-  <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
-
-  <!-- Dialogs filled by app.js -->
-  <dialog id="confirmDialog" aria-labelledby="confirmTitle"></dialog>
-  <dialog id="viewDialog" class="wide" aria-labelledby="viewTitle"></dialog>
-  <dialog id="reportDialog" aria-labelledby="reportTitle"></dialog>
-
-  <!-- ===================== Privacy policy ===================== -->
-  <dialog id="privacyDialog" aria-labelledby="privacyTitle">
-    <div class="dialog-body">
-
-      <h2 id="privacyTitle">IDENTITY. Privacy Policy</h2>
-
-      <p class="muted">
-        Please read this policy before using Identity Playbook. It explains what is
-        stored, who can see it, and how to download or delete it.
-      </p>
-
-      <div id="privacyScroll" class="privacy-scroll" tabindex="0" aria-label="Privacy policy text">
-
-        <p><strong>Last updated:</strong> November 23, 2026</p>
-
-        <h3>1. About Identity Playbook</h3>
-        <p>
-          Identity Playbook is a basketball playbook community. You can draw and save
-          plays, attach images or PDFs, and choose to share plays with other signed-in users.
-        </p>
-
-        <h3>2. What we store about you</h3>
-        <ul>
-          <li><strong>Account:</strong> your email address and a random account ID. Sign-in is handled by Supabase Authentication (and GitHub if you choose it). Your password is never stored by this app's own tables.</li>
-          <li><strong>Profile:</strong> your chosen username and your light/dark theme preference.</li>
-          <li><strong>Plays:</strong> title, type, description, court diagram, visibility (public or private) and timestamps.</li>
-          <li><strong>Files:</strong> images (JPG, PNG, WEBP, GIF) and PDFs up to 10 MB each, with an optional description for accessibility.</li>
-          <li><strong>Reports and appeals:</strong> anything you write when you report a play or appeal a restriction.</li>
-          <li><strong>Moderation records:</strong> if staff act on your content or account (for example hiding a play or suspending an account), the action, reason, date and the staff member responsible are recorded.</li>
-        </ul>
-
-        <h3>3. Who can see what</h3>
-        <ul>
-          <li><strong>Only you</strong> can see your private plays, your private files, your reports and your appeals.</li>
-          <li><strong>Other signed-in users</strong> can see plays you mark <em>Public</em> (with your username and any attached files). Signed-out visitors cannot see plays.</li>
-          <li><strong>Moderators</strong> can read any play or file when reviewing a report, hide or restore plays, review reports, and suspend accounts temporarily. They can request a permanent block.</li>
-          <li><strong>Administrators</strong> can do everything moderators can, plus permanently remove plays and files, block or unblock accounts, review appeals, manage moderators, and read the moderation history.</li>
-          <li>These permissions are enforced by the database itself (Row Level Security and secured functions), not only by the buttons you see on screen.</li>
-          <li>Staff accounts show a <strong>MOD</strong> or <strong>ADMIN</strong> badge. Usernames that imitate staff are reserved.</li>
-        </ul>
-
-        <h3>4. Reporting and moderation</h3>
-        <p>
-          Signed-in users can report a public play and must explain the problem. Reports are visible to
-          you and to staff. Hidden plays and their files are no longer visible to other users but remain
-          visible to you and to staff until an administrator permanently removes them. Moderation records
-          are kept so that decisions can be reviewed and appealed.
-        </p>
-
-        <h3>5. How your information is used</h3>
-        <ul>
-          <li>To create and secure your account and keep you signed in.</li>
-          <li>To display your username, plays and files as you have chosen.</li>
-          <li>To keep the community safe through reports, moderation and appeals.</li>
-          <li>If you choose to, to write an AI review of your own playbook (see section 6a).</li>
-        </ul>
-
-        <h3>6. Services that process information</h3>
-        <p>
-          Identity Playbook uses Supabase for authentication, database and file storage, and GitHub when you
-          choose GitHub sign-in. Fonts are loaded from Google Fonts. These services have their own privacy
-          policies. This app does not request your contacts, camera, microphone or precise location.
-        </p>
-
-        <h3>6a. Playbook Intelligence (AI)</h3>
-        <p>
-          The <strong>Intelligence</strong> tab can write an AI review of your own playbook. This only happens when you
-          press <strong>Analyze My Playbook</strong>, never automatically. When you do, the titles, play types and
-          descriptions of your plays (up to 60 of them, plus simple counts such as how many routes you drew) are sent to an
-          AI provider (Anthropic) through a secure server function. Your username, email address, account ID, sign-in
-          details and files are not sent. Your last AI review is saved to your account so it can be shown again and
-          is deleted when you use Delete My Data. The statistics on that page are calculated from your own plays and are
-          not sent to any AI provider.
-        </p>
-
-        <h3>7. Data stored in your browser</h3>
-        <p>
-          Your browser stores a few small settings: that you accepted this policy, your theme choice, which
-          announcement you dismissed, and your sign-in session. Your theme is also saved to your profile so it
-          follows you across devices.
-        </p>
-
-        <h3>8. Download your data</h3>
-        <p>
-          In <strong>Account → Export my data</strong> you can download a JSON file with your account, profile,
-          plays, file details, reports you sent, restrictions and appeals.
-        </p>
-
-        <h3>9. Deleting your content and your data</h3>
-        <ul>
-          <li><strong>Delete individual items:</strong> you can delete any play or file at any time. You will be asked to confirm first.</li>
-          <li><strong>Delete My Data:</strong> in <strong>Account</strong> you can delete your whole account. This immediately removes your sign-in account, profile, username, plays, attachments, uploaded files and appeals.</li>
-          <li><strong>What remains:</strong> reports you filed are kept without your identity so moderators can finish reviewing them. Moderation records and restrictions are kept using only your random account ID (no email or username) so that bans and past decisions stay accurate.</li>
-          <li><strong>Backups:</strong> our hosting provider may keep encrypted backups for a limited time before they expire.</li>
-        </ul>
-
-        <h3>10. Security</h3>
-        <p>
-          Files are stored in a private bucket with access rules, and each account can only change its own
-          content. No online service can promise absolute security, so please do not upload sensitive or
-          confidential documents.
-        </p>
-
-        <h3>11. Changes to this policy</h3>
-        <p>
-          If this policy changes in a meaningful way you will be asked to read and accept it again.
-        </p>
-
-        <h3>12. Contact</h3>
-        <p>
-          Questions about this policy or your data? Contact the person or organization responsible for operating
-          Identity Playbook.
-        </p>
-
-        <p>
-          <strong>
-            By accepting, you confirm that you have read this Privacy Policy and understand how the app handles
-            the information described above.
-          </strong>
-        </p>
-      </div>
-
-      <label class="privacy-accept">
-        <input id="privacyCheckbox" type="checkbox" disabled>
-        <span>I have read and understood the Privacy Policy.</span>
-      </label>
-
-      <div class="dialog-actions">
-        <button id="declinePrivacyButton" class="btn secondary" type="button">Decline</button>
-        <button id="closePrivacyButton" class="btn secondary" type="button" hidden>Close</button>
-        <button id="acceptPrivacyButton" class="btn" type="button" disabled>Accept &amp; Continue</button>
-      </div>
-
-      <p id="privacyMessage" class="privacy-note" role="status">
-        Scroll to the bottom of the policy to enable acceptance.
-      </p>
-    </div>
-  </dialog>
-
-  <!-- Keep this script order -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="court-designer.js"></script>
-  <script src="playbook-intelligence.js"></script>
+  <script src="scoring.js"></script>
   <script src="app.js"></script>
-
-  <!-- Privacy Policy gate -->
-  <script>
-    (() => {
-      // app.js sets window.IDENTITY_POLICY_VERSION. Bumping it (v2 -> v3) asks everyone to accept again.
-      const POLICY_VERSION = window.IDENTITY_POLICY_VERSION || "v2";
-      const STORAGE_KEY = "identityPrivacyAccepted";
-
-      const dialog = document.getElementById("privacyDialog");
-      const scrollArea = document.getElementById("privacyScroll");
-      const checkbox = document.getElementById("privacyCheckbox");
-      const acceptButton = document.getElementById("acceptPrivacyButton");
-      const declineButton = document.getElementById("declinePrivacyButton");
-      const closeButton = document.getElementById("closePrivacyButton");
-      const openButton = document.getElementById("openPrivacyButton");
-      const privacyMessage = document.getElementById("privacyMessage");
-
-      function hasAccepted() {
-        try { return localStorage.getItem(STORAGE_KEY) === POLICY_VERSION; }
-        catch { return false; }
-      }
-
-      function updateScrollStatus() {
-        const reachedBottom =
-          scrollArea.scrollTop + scrollArea.clientHeight >= scrollArea.scrollHeight - 5;
-        if (reachedBottom || hasAccepted()) {
-          checkbox.disabled = false;
-          if (!hasAccepted()) {
-            privacyMessage.textContent = "You've reached the end. Check the box to continue.";
-          }
-        }
-      }
-
-      function openPolicy() {
-        const accepted = hasAccepted();
-        checkbox.checked = accepted;
-        checkbox.disabled = !accepted;
-        acceptButton.hidden = accepted;
-        acceptButton.disabled = true;
-        closeButton.hidden = !accepted;
-        declineButton.hidden = false;
-        scrollArea.scrollTop = 0;
-
-        privacyMessage.textContent = accepted
-          ? "You have already accepted this policy. You can close it, or decline to withdraw your acceptance."
-          : "Scroll to the bottom of the policy to enable acceptance.";
-
-        if (!dialog.open) dialog.showModal();
-        updateScrollStatus();
-      }
-      window.openIdentityPrivacy = openPolicy;
-
-      scrollArea.addEventListener("scroll", updateScrollStatus);
-      checkbox.addEventListener("change", () => { acceptButton.disabled = !checkbox.checked; });
-
-      acceptButton.addEventListener("click", () => {
-        if (!checkbox.checked || checkbox.disabled) return;
-        try { localStorage.setItem(STORAGE_KEY, POLICY_VERSION); }
-        catch {
-          privacyMessage.textContent = "Your browser could not save acceptance. Please enable browser storage and try again.";
-          return;
-        }
-        dialog.close();
-        if (typeof window.initializeIdentityApp === "function") window.initializeIdentityApp();
-      });
-
-      declineButton.addEventListener("click", () => {
-        try { localStorage.removeItem(STORAGE_KEY); }
-        catch {
-          privacyMessage.textContent = "Your browser could not update your choice. Please check your browser storage settings.";
-          return;
-        }
-        checkbox.checked = false;
-        checkbox.disabled = true;
-        acceptButton.hidden = false;
-        acceptButton.disabled = true;
-        closeButton.hidden = true;
-        scrollArea.scrollTop = 0;
-        privacyMessage.textContent =
-          "You declined the Privacy Policy, so access to Identity Playbook is blocked. You can review the policy and accept it if you change your mind.";
-        if (typeof window.identityOnPolicyDeclined === "function") window.identityOnPolicyDeclined();
-      });
-
-      closeButton.addEventListener("click", () => dialog.close());
-      openButton.addEventListener("click", openPolicy);
-
-      // While the policy has not been accepted, it cannot be dismissed with Esc.
-      dialog.addEventListener("cancel", event => { if (!hasAccepted()) event.preventDefault(); });
-
-      if (!hasAccepted()) openPolicy();
-    })();
-  </script>
-
 </body>
 </html>
