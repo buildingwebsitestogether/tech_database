@@ -1,4 +1,4 @@
-/* ===========================================================
+/* ============================================================
    IDENTITY. PLAYBOOK — BUILD 4
    Complete frontend application
    Uses config.js, Supabase JS v2, court-designer.js, styles.css
@@ -1244,7 +1244,7 @@
         const payload = {
           title,
           play_type: getValue("ipPlayType"),
-          description: getValue("ipPlayDescription") || null,
+          description: getValue("ipPlayDescription") || "",
           diagram,
           is_public: $("ipPlayVisibility").value === "public"
         };
